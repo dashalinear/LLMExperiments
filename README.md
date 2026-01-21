@@ -13,6 +13,34 @@
 
 ---
 
+## Installation
+
+### Prerequisites
+
+* Python 3.8 or higher
+* An OpenAI-compatible LLM API (local or remote)
+
+### Setup
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd <project-folder>
+
+# (Optional) Create virtual environment
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+venv\Scripts\activate     # Windows
+
+# Install dependencies (or let the script auto-install)
+pip install openai tqdm loguru
+
+# Run project
+python testry.py
+```
+
+---
+
 ## Project Goal
 
 * To demonstrate a **systematic approach to testing LLMs** that generate API instructions in strict JSON format.
