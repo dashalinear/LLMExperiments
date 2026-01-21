@@ -1,216 +1,147 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[codz]
-*$py.class
+# Technological Project — LLM API Benchmark (testry.py)
 
-# C extensions
-*.so
+**Summary:** This repository contains an implementation of a reproducible benchmark for Large Language Models (LLMs) acting as API action generators. The `testry.py` script automates requests to a local or remote OpenAI-compatible LLM, validates the generated JSON against a strict expected structure, and stores the results in CSV format. The project is intended to demonstrate technological soundness, reproducibility, and measurable evaluation results for academic or project defense.
 
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+---
 
-# PyInstaller
-#   Usually these files are written by a python script from a template
-#   before PyInstaller builds the exe, so as to inject date/other infos into it.
-*.manifest
-*.spec
+## Repository Structure
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
+* `testry.py` — main executable script of the project.
+* `README.md` — description of the technological project.
+* `llm_bench_results/` — directory containing benchmark results (CSV).
+* *(recommended)* `requirements.txt`, `LICENSE`, defense presentation slides.
 
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py.cover
-.hypothesis/
-.pytest_cache/
-cover/
+---
 
-# Translations
-*.mo
-*.pot
+## Project Goal
 
-# Django stuff:
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
+* To demonstrate a **systematic approach to testing LLMs** that generate API instructions in strict JSON format.
+* To show that **prompt-only evaluation is insufficient** for scalable and reliable validation.
+* To implement automated structural verification of model outputs.
 
-# Flask stuff:
-instance/
-.webassets-cache
+---
 
-# Scrapy stuff:
-.scrapy
+## Problem Statement
 
-# Sphinx documentation
-docs/_build/
+* LLM outputs are probabilistic and structurally unstable.
+* API interfaces require strictly defined formats (HTTP method, endpoint, JSON body).
+* Manual inspection or prompt-only testing cannot guarantee correctness across multiple runs.
 
-# PyBuilder
-.pybuilder/
-target/
+**Objective:** design and implement a tool that automatically:
 
-# Jupyter Notebook
-.ipynb_checkpoints
+1. Sends natural language tasks to an LLM.
+2. Receives JSON-formatted responses.
+3. Validates their structural correctness.
+4. Stores results for quantitative analysis.
 
-# IPython
-profile_default/
-ipython_config.py
+---
 
-# pyenv
-#   For a library or package, you might want to ignore these files since the code is
-#   intended to run in multiple environments; otherwise, check them in:
-# .python-version
+## Solution Architecture
 
-# pipenv
-#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
-#   However, in case of collaboration, if having platform-specific dependencies or dependencies
-#   having no cross-platform support, pipenv may install dependencies that don't work, or not
-#   install all needed dependencies.
-# Pipfile.lock
+**Pipeline:**
 
-# UV
-#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
-# uv.lock
+`Task Generator → LLM → Structural Validator → CSV Export`
 
-# poetry
-#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
-#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
-# poetry.lock
-# poetry.toml
+* **Task Generator** — provides natural language instructions.
+* **LLM** — generates a sequence of API actions.
+* **Validator** — compares the response structure with the expected JSON template.
+* **Export** — stores benchmark results in CSV format.
 
-# pdm
-#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
-#   pdm recommends including project-wide configuration in pdm.toml, but excluding .pdm-python.
-#   https://pdm-project.org/en/latest/usage/project/#working-with-version-control
-# pdm.lock
-# pdm.toml
-.pdm-python
-.pdm-build/
+---
 
-# pixi
-#   Similar to Pipfile.lock, it is generally recommended to include pixi.lock in version control.
-# pixi.lock
-#   Pixi creates a virtual environment in the .pixi directory, just like venv module creates one
-#   in the .venv directory. It is recommended not to include this directory in version control.
-.pixi
+## Implementation Details
 
-# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
-__pypackages__/
+### Configuration
 
-# Celery stuff
-celerybeat-schedule
-celerybeat.pid
+The benchmark is configured via environment variables:
 
-# Redis
-*.rdb
-*.aof
-*.pid
+* `API_BASE` — base URL of an OpenAI-compatible API (default: `http://127.0.0.1:1234/v1`).
+* `API_KEY` — API key (default: `lm-studio`).
+* `MODEL_NAME` — name of the evaluated model.
+* `ITERATIONS` — number of benchmark iterations (default: 250).
 
-# RabbitMQ
-mnesia/
-rabbitmq/
-rabbitmq-data/
+### System Prompt
 
-# ActiveMQ
-activemq-data/
+A strict system prompt (`SYSTEM_TASK`) is used to:
 
-# SageMath parsed files
-*.sage.py
+* enforce JSON-only output;
+* fix the required set and order of keys;
+* provide an explicit example of the expected response format.
 
-# Environments
-.env
-.envrc
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
+This significantly reduces output variability and enables deterministic validation.
 
-# Spyder project settings
-.spyderproject
-.spyproject
+### Validation Method
 
-# Rope project settings
-.ropeproject
+The function `json_struct_equal(a, b)` performs structural comparison:
 
-# mkdocs documentation
-/site
+* ignores key order in JSON objects;
+* checks the presence of all expected fields;
+* allows additional optional fields in the model output;
+* recursively validates nested structures.
 
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
+Thus, the evaluation focuses on **structural correctness rather than byte-level equality**.
 
-# Pyre type checker
-.pyre/
+---
 
-# pytype static type analyzer
-.pytype/
+## Results
 
-# Cython debug symbols
-cython_debug/
+For each benchmark iteration, the following data are recorded:
 
-# PyCharm
-#   JetBrains specific template is maintained in a separate JetBrains.gitignore that can
-#   be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
-#   and can be added to the global gitignore or merged into this file.  For a more nuclear
-#   option (not recommended) you can uncomment the following to ignore the entire idea folder.
-# .idea/
+* iteration number;
+* task text;
+* expected JSON structure;
+* model response;
+* correctness flag (`correct`);
+* response latency (`latency_sec`).
 
-# Abstra
-#   Abstra is an AI-powered process automation framework.
-#   Ignore directories containing user credentials, local state, and settings.
-#   Learn more at https://abstra.io/docs
-.abstra/
+All results are stored in:
 
-# Visual Studio Code
-#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore 
-#   that can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
-#   and can be added to the global gitignore or merged into this file. However, if you prefer, 
-#   you could uncomment the following to ignore the entire vscode folder
-# .vscode/
+```
+llm_bench_results/benchmark_results.csv
+```
 
-# Ruff stuff:
-.ruff_cache/
+Overall accuracy is computed based on the CSV data.
 
-# PyPI configuration file
-.pypirc
+---
 
-# Marimo
-marimo/_static/
-marimo/_lsp/
-__marimo__/
+## Reproducibility
 
-# Streamlit
-.streamlit/secrets.toml
+The project is fully reproducible:
+
+* execution requires a single command: `python testry.py`;
+* supports local LLMs (e.g., via LM Studio);
+* dependencies are installed automatically if missing.
+
+---
+
+## Limitations
+
+* The current setup uses a limited number of demonstration tasks.
+* Validation is not based on formal JSON Schema (can be extended).
+* Semantic correctness of API actions is not evaluated, only structure.
+
+---
+
+## Future Work
+
+* Generation of parameterized and diverse task sets.
+* Integration of JSON Schema or OpenAPI-based validation.
+* CI/CD integration for regression testing of LLM behavior.
+* Extended analytics and visualization of benchmark results.
+
+---
+
+## Compliance with Project Requirements
+
+The project satisfies the stated requirements:
+
+* **Technological project** — a complete, functional benchmarking tool is implemented.
+* **Open repository with source code** — all code is publicly available and reproducible.
+* **Solution description** — provided in this README in the form of a technological report.
+* **Presentation** — can be directly derived from the project structure and results.
+
+---
+
+## Conclusion
+
+This project demonstrates a practical and engineering-oriented approach to benchmarking LLMs in scenarios where strict output structure is critical. The proposed solution can serve as a foundation for more advanced automated validation and evaluation pipelines for language models.
