@@ -65,6 +65,19 @@ python testry.py
 ---
 
 ## Solution Architecture
+**Purpose** 
+
+This project builds robust AI agents and an automated testing framework centered on the LLMs.txt standard. It automates the entire pipeline from parsing API descriptors to validating model outputs against structural benchmarks.
+
+**Workflow**
+
+Parsing: Extract endpoints and parameter templates from the LLMs.txt descriptor file.
+
+Generation: Create Natural Language tasks using synonyms and randomized parameters.
+
+Synthesis: Build the "Golden Standard" (Expected JSON) for structural verification.
+
+Execution & Export: Process tasks via API simulation and save validated results to JSONL and CSV for analysis.
 
 **Pipeline:**
 
